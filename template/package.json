@@ -32,13 +32,14 @@
     "linux:build": "cross-env TARGET=linux npm run electron:build",
     "test": "jest",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
-    "icons:android": "react-native set-icon --path ./build/icon.png",
+    "icons:android": "react-native set-icon --platform android --path ./build/icon.png",
     "icons:ios": "react-native set-icon --path ./build/icon.png",
     "package:mac": "npm run mac:build && electron-builder --publish=always",
     "release": "electron-builder --mac --windows --linux --publish always --config ./electron-builder.js ",
     "make-rsdk-ts-defs": "cross-env TARGET=rsdk NODE_ENV=production gulp makeRsdkTsDefs",
     "make-wsdk-ts-defs": "cross-env TARGET=wsdk NODE_ENV=production gulp makeWsdkTsDefs",
-    "postinstall": "patch-package --error-on-fail"
+    "postinstall": "patch-package --error-on-fail",
+    "test:icons:android": "node --test scripts/__tests__/android-icons.test.cjs"
   },
   "publish": [
     {

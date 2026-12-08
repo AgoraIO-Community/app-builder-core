@@ -1,0 +1,36 @@
+diff --git a/node_modules/@bam.tech/react-native-make/dist/modules/setIcon/android/service.js b/node_modules/@bam.tech/react-native-make/dist/modules/setIcon/android/service.js
+--- a/node_modules/@bam.tech/react-native-make/dist/modules/setIcon/android/service.js
++++ b/node_modules/@bam.tech/react-native-make/dist/modules/setIcon/android/service.js
+@@ -26,14 +26,24 @@
+     ]);
+     file_processing_1.replaceInFile(`${config_2.ANDROID_MAIN_PATH}/AndroidManifest.xml`, `${config_2.ANDROID_MAIN_PATH}/AndroidManifest.xml`, [
+         {
+-            newContent: '',
+-            oldContent: /^.*android:roundIcon.*[\r\n]/gm,
+-        },
+-    ]);
+-    file_processing_1.replaceInFile(`${config_2.ANDROID_MAIN_PATH}/AndroidManifest.xml`, `${config_2.ANDROID_MAIN_PATH}/AndroidManifest.xml`, [
+-        {
+-            newContent: '      android:icon="@mipmap/ic_launcher"',
+-            oldContent: /^.*android:icon.*$/gm,
++            oldContent: /<!--[\s\S]*?-->|<application(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>/g,
++            newContent: applicationTag => {
++                if (applicationTag.startsWith('<!--')) {
++                    return applicationTag;
++                }
++                let hasIcon = false;
++                const updatedTag = applicationTag.replace(/(\s+)([^\s"'<>/=]+)(\s*=\s*)(["'])([\s\S]*?)\4/g, (attribute, space, name, equals, quote) => {
++                    if (name === 'android:roundIcon') {
++                        return '';
++                    }
++                    if (name === 'android:icon') {
++                        hasIcon = true;
++                        return space + name + equals + quote + '@mipmap/ic_launcher' + quote;
++                    }
++                    return attribute;
++                });
++                return hasIcon ? updatedTag : updatedTag.replace(/\/?>$/, closing => ' android:icon="@mipmap/ic_launcher"' + closing);
++            },
+         },
+     ]);
+     return Promise.all(config_1.config.androidIconSizes.map(size => generateAdaptiveIcon(iconSource, size.density, size.value)));
