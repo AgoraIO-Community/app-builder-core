@@ -82,7 +82,7 @@ export function useFetchSTTTranscript() {
               'stt-transcript',
               'Fetch STT transcripts failed',
               {
-                json,
+                status: res.status,
                 start,
                 end,
                 latency: end - start,
@@ -96,7 +96,6 @@ export function useFetchSTTTranscript() {
             'stt-transcript',
             'Fetch STT transcripts succeeded',
             {
-              json,
               start,
               end,
               latency: end - start,
@@ -204,18 +203,18 @@ export function useFetchSTTTranscript() {
         body: JSON.stringify({
           project_id: $config.PROJECT_ID,
           recording_id: recordingId,
+          passphrase: roomId.host,
         }),
       })
         .then(async res => {
           const json = await res.json();
           const end = Date.now();
-          console.log('supriua json', json);
           if (!res.ok) {
             logger.error(
               LogSource.NetworkRest,
               'stt-transcript',
               'Fetch stt-by-recording failed',
-              {json, start, end, latency: end - start, requestId: reqId},
+              {status: res.status, start, end, latency: end - start, requestId: reqId},
             );
             throw new Error(json?.error?.message || res.statusText);
           }
@@ -223,7 +222,7 @@ export function useFetchSTTTranscript() {
             LogSource.NetworkRest,
             'stt-transcript',
             'Fetch stt-by-recording succeeded',
-            {json, start, end, latency: end - start, requestId: reqId},
+            {start, end, latency: end - start, requestId: reqId},
           );
           if (json?.error) {
             logger.debug(
@@ -244,7 +243,7 @@ export function useFetchSTTTranscript() {
           setSttRecState(r => ({...r, status: 'rejected', error: err})),
         );
     },
-    [store.token],
+    [roomId.host, store.token],
   );
 
   return {
